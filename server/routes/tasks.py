@@ -27,7 +27,7 @@ async def create_task(taskerz: TaskCreateModel):
 @router.get("/retrieve")
 async def get_task():
     try:
-        response = supabase.table("tasks").select("*").execute()
+        response = supabase.table("tasks").select("*").order("priority", desc=True).execute()
         return { 
             "tasks": response.data
         }
