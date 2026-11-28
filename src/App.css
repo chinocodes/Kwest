@@ -7,6 +7,7 @@
   --red: #e53924;
   --dark: #17152b;
   --white: #fffdf5;
+  --darknavy: #00022f;
 }
 
 * {
@@ -15,8 +16,8 @@
 
 body {
   margin: 0;
-  background: var(--cream);
-  color: var(--dark);
+  background: var(--darknavy);
+  color: var(--red);
   font-family: 'Space Mono', monospace;
 }
 
@@ -97,12 +98,12 @@ input {
   line-height: 1.5;
   letter-spacing: -2px;
   margin: 28px 0 15px;
-  color: #25213b;
+  color: var(--white);
 }
 
 .hero h1 span {
   display: block;
-  color: #25213b;
+  color: var(--white);
   text-shadow: 3px 3px 0 var(--yellow);
 }
 
