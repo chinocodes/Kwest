@@ -3,6 +3,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from datetime import date
 from db import supabase
 
+
+
 # app = FastAPI()
 router = APIRouter(prefix="/api/tasks")
 
@@ -19,6 +21,17 @@ async def create_task(taskerz: TaskCreateModel):
         data = supabase.table("tasks").insert({
         "name": taskerz.name
     }).execute()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.get("/retrieve")
+async def get_task():
+    try:
+        response = supabase.table("tasks").select("*").execute()
+        return { 
+            "tasks": response.data
+        }
+
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

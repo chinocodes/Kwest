@@ -1,0 +1,197 @@
+import { Bell, Clock, Gamepad2, Zap, Check, Trash2 } from "lucide-react";
+import "./App.css";
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+
+interface Task {
+  id: number;
+  name: string;
+  completed: boolean;
+}
+
+export default function Tasks() {
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  // FETCH TASKS
+  const fetchTasks = async () => {
+    setLoading(true);
+
+    try {
+      const response = await fetch("http://127.0.0.1:8000/api/tasks/retrieve");
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch tasks");
+      }
+
+      const data = await response.json();
+      setTasks(data.tasks);
+    } catch (err) {
+      console.error(err);
+      console.log("Unable to fetch tasks");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // complete task
+  const completeTask = async (id: number) => {
+    try {
+      const response = await fetch(
+        `http://127.0.0.1:8000/api/tasks/create`,
+        {
+          method: "PUT",
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to complete task");
+      }
+
+      setTasks((prevTasks) =>
+        prevTasks.map((task) =>
+          task.id === id
+            ? { ...task, completed: true }
+            : task
+        )
+      );
+    } catch (err) {
+      console.error(err);
+      console.log("Unable to complete task");
+    }
+  };
+
+  // DELETE TASK
+  const deleteTask = async (id: number) => {
+    try {
+      const response = await fetch(
+        `http://127.0.0.1:8000/api/tasks/${id}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to delete task");
+      }
+
+      setTasks((prevTasks) =>
+        prevTasks.filter((task) => task.id !== id)
+      );
+    } catch (err) {
+      console.error(err);
+      console.log("Unable to delete task");
+    }
+  };
+
+  // FETCH TASKS WHEN PAGE LOADS
+  useEffect(() => {
+    fetchTasks();
+  }, []);
+
+  return (
+    <main className="app-container">
+      <nav className="top-bar">
+        <Link to="/" className="logo">
+          <Gamepad2 size={24} />
+          <span>ACTIVITY.EXE</span>
+        </Link>
+
+        <div className="bar-item">
+          <span>MY QUESTS</span>
+        </div>
+      </nav>
+
+      <section className="hero">
+        <div className="hero-tag">
+          <Zap size={14} fill="currentColor" />
+          YOUR QUEST LOG
+        </div>
+
+        <h1>
+          YOUR
+          <span>QUESTS.</span>
+        </h1>
+
+        <p className="hero-description">
+          Track your missions.
+          <br />
+          Keep making progress.
+        </p>
+      </section>
+
+      <section className="task-panel">
+        <div className="panel-header">
+          <div>
+            <span className="panel-label">ACTIVE MISSIONS</span>
+            <h2>Your task list</h2>
+          </div>
+        </div>
+
+        <div className="task-list">
+          {loading ? (
+            <p>Loading quests...</p>
+          ) : tasks.length === 0 ? (
+            <p>No quests yet. Go create one!</p>
+          ) : (
+            tasks.map((task) => (
+              <div
+                key={task.id}
+                className={`task-item ${task.completed ? "completed" : ""}`}
+              >
+                <span>{task.name}</span>
+
+                <div className="task-actions">
+                  {!task.completed && (
+                    <button
+                      onClick={() => completeTask(task.id)}
+                      title="Complete task"
+                    >
+                      <Check size={18} />
+                    </button>
+                  )}
+
+                  <button
+                    onClick={() => deleteTask(task.id)}
+                    title="Delete task"
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </section>
+
+      <section className="quick-info">
+        <div className="info-card">
+          <div className="info-icon yellow">
+            <Clock size={20} />
+          </div>
+
+          <div>
+            <span className="info-label">ACTIVE</span>
+            <h3>{tasks.filter((task) => !task.completed).length} quests</h3>
+          </div>
+        </div>
+
+        <div className="info-card">
+          <div className="info-icon red">
+            <Bell size={20} />
+          </div>
+
+          <div>
+            <span className="info-label">COMPLETED</span>
+            <h3>{tasks.filter((task) => task.completed).length} quests</h3>
+          </div>
+        </div>
+      </section>
+
+      <footer className="footer">
+        <span>QUEST LOG // ACTIVE</span>
+        <span className="footer-decor">◆ ◆ ◆</span>
+      </footer>
+    </main>
+  );
+}

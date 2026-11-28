@@ -1,12 +1,13 @@
 import { Bell, Clock, Gamepad2, Plus, Zap } from "lucide-react";
 import "./App.css";
 import { useState } from "react";
-
+import { Routes, Route, Link } from "react-router-dom";
+import Tasks from "./Tasks";
 
 interface MyButtonProps {
   title: string;
   disabled: boolean;
-  onClick: () => void
+  onClick: () => void;
 }
 
 interface EnterTaskProps {
@@ -36,43 +37,49 @@ function MyButton({ title, disabled, onClick }: MyButtonProps) {
   );
 }
 
-export default function MyApp() {
+// HOMEPAGE
+function Home() {
   const [task, setTask] = useState("");
   const [loading, setLoading] = useState(false);
-
 
   const createTask = async () => {
     if (!task.trim()) {
       console.log("Please enter a task");
       return;
     }
+
     setLoading(true);
-    
+
     try {
-      const response = await fetch('http://127.0.0.1:8000/api/tasks/create', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json; charset=utf-8'},
-        body: JSON.stringify({name:task,}),
-        });
-
-        const data = await response.json();
-        if (response.ok) {
-          console.log("Task added");
+      const response = await fetch(
+        "http://127.0.0.1:8000/api/tasks/create",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json; charset=utf-8",
+          },
+          body: JSON.stringify({
+            name: task,
+          }),
         }
-        else {
-          console.log(data.detail)
-        }
+      );
 
+      const data = await response.json();
+
+      if (response.ok) {
+        console.log("Task added");
+        setTask("");
+      } else {
+        console.log(data.detail);
+      }
     } catch (err) {
       console.error(err);
-      console.log("error, unable to connect to server");
-
-    }
-    finally {
+      console.log("Error, unable to connect to server");
+    } finally {
       setLoading(false);
     }
+  };
 
-  }
   return (
     <main className="app-container">
       <nav className="top-bar">
@@ -80,26 +87,22 @@ export default function MyApp() {
           <Gamepad2 size={24} />
           <span>ACTIVITY.EXE</span>
         </div>
-        <div className="bar-item">
-          <span>MY QUESTS</span>
-        </div>
 
-        
+        <Link to="/tasks" className="bar-item">
+          <span>MY QUESTS</span>
+        </Link>
       </nav>
 
       <section className="hero">
-        <div className="hero-tag">
-          <Zap size={14} fill="currentColor" />
-          YOUR DAILY QUEST
-        </div>
+       
 
         <h1>
-          LEVEL UP
-          <span>YOUR LIFE.</span>
+          AUTO
+          <span>PRIORITIZATION.</span>
         </h1>
 
         <p className="hero-description">
-          Small missions. Real progress.
+          AI Powered Prioritzation to make sequential task completion easier.
           <br />
           Complete your quests and keep moving.
         </p>
@@ -117,11 +120,20 @@ export default function MyApp() {
           </div>
         </div>
 
-        <EnterTask placeholder="Type your next quest here..." value={task} onChange={setTask} />
+        <EnterTask
+          placeholder="Type your next quest here..."
+          value={task}
+          onChange={setTask}
+        />
 
         <div className="input-bottom">
           <span>MAKE IT COUNT.</span>
-          <MyButton title="ADD QUEST" disabled={false} onClick={createTask} />
+
+          <MyButton
+            title={loading ? "ADDING..." : "ADD QUEST"}
+            disabled={loading}
+            onClick={createTask}
+          />
         </div>
       </section>
 
@@ -130,6 +142,7 @@ export default function MyApp() {
           <div className="info-icon yellow">
             <Clock size={20} />
           </div>
+
           <div>
             <span className="info-label">TODAY</span>
             <h3>Make it count</h3>
@@ -140,6 +153,7 @@ export default function MyApp() {
           <div className="info-icon red">
             <Bell size={20} />
           </div>
+
           <div>
             <span className="info-label">REMINDERS</span>
             <h3>Stay on track</h3>
@@ -152,5 +166,15 @@ export default function MyApp() {
         <span className="footer-decor">◆ ◆ ◆</span>
       </footer>
     </main>
+  );
+}
+
+// ROUTING
+export default function MyApp() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/tasks" element={<Tasks />} />
+    </Routes>
   );
 }
