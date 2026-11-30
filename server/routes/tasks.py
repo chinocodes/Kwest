@@ -1,7 +1,10 @@
 from fastapi import APIRouter, FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
+import datetime
 from datetime import date
 from db import supabase
+from ai import eval_impact
+from urgency import eval_urgency
 
 
 
@@ -11,15 +14,23 @@ router = APIRouter(prefix="/api/tasks")
 class TaskCreateModel(BaseModel):
    
     name: str
+    due_date: date
+    # priority: int
     
     
 
 
 @router.post("/create")
 async def create_task(taskerz: TaskCreateModel):
+    impact = eval_impact(taskerz.name)
+    urgency = eval_urgency(datetime.date.today(), taskerz.due_date)
+    
+    priotity = impact * urgency
     try:
         data = supabase.table("tasks").insert({
-        "name": taskerz.name
+        "name": taskerz.name,
+        "due_date": taskerz.due_date,
+        "priority": priotity
     }).execute()
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
