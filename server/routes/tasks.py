@@ -46,4 +46,21 @@ async def get_task():
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+@router.delete("/delete/{task_id}")
+async def delete_task(task_id: int):
+    try:
+       response = supabase.table("tasks").delete().eq("id", task_id).execute()
+
+       if not response.data:
+           raise HTTPException(status_code=404, detail="Task not found")
+       return {
+           "message": "Task successfully deleted"
+       }
+                   
+    
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 # app.include_router(router)

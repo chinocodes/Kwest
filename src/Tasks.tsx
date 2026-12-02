@@ -36,36 +36,36 @@ export default function Tasks() {
 
   // complete task
   const completeTask = async (id: number) => {
-    try {
-      const response = await fetch(
-        `http://127.0.0.1:8000/api/tasks/create`,
-        {
-          method: "PUT",
-        }
-      );
+    // try {
+    //   const response = await fetch(
+    //     `http://127.0.0.1:8000/api/tasks/create`,
+    //     {
+    //       method: "PUT",
+    //     }
+    //   );
 
-      if (!response.ok) {
-        throw new Error("Failed to complete task");
-      }
+    //   if (!response.ok) {
+    //     throw new Error("Failed to complete task");
+    //   }
 
-      setTasks((prevTasks) =>
-        prevTasks.map((task) =>
-          task.id === id
-            ? { ...task, completed: true }
-            : task
-        )
-      );
-    } catch (err) {
-      console.error(err);
-      console.log("Unable to complete task");
-    }
+    //   setTasks((prevTasks) =>
+    //     prevTasks.map((task) =>
+    //       task.id === id
+    //         ? { ...task, completed: true }
+    //         : task
+    //     )
+    //   );
+    // } catch (err) {
+    //   console.error(err);
+    //   console.log("Unable to complete task");
+    // }
   };
 
   // DELETE TASK
   const deleteTask = async (id: number) => {
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/api/tasks/${id}`,
+        `http://127.0.0.1:8000/api/tasks/delete/${id}`,
         {
           method: "DELETE",
         }

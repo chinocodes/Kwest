@@ -15,8 +15,24 @@ interface EnterTaskProps {
   value: string;
   onChange: (value: string) => void;
 }
+interface EnterDeadlineProps {
+  placeholder: string;
+  value: string;
+  onChange: (value: string) => void;
+}
 
 function EnterTask({ placeholder, value, onChange }: EnterTaskProps) {
+  return (
+    <input
+      type="text"
+      placeholder={placeholder}
+      className="task-input"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    />
+  );
+}
+function EnterDeadline({ placeholder, value, onChange }: EnterDeadlineProps) {
   return (
     <input
       type="text"
@@ -40,6 +56,7 @@ function MyButton({ title, disabled, onClick }: MyButtonProps) {
 // HOMEPAGE
 function Home() {
   const [task, setTask] = useState("");
+  const [taskDate, setTaskDate] = useState("")
   const [loading, setLoading] = useState(false);
 
   const createTask = async () => {
@@ -60,6 +77,7 @@ function Home() {
           },
           body: JSON.stringify({
             name: task,
+            due_date: taskDate,
           }),
         }
       );
@@ -124,6 +142,11 @@ function Home() {
           placeholder="Type your next quest here..."
           value={task}
           onChange={setTask}
+        />
+        <EnterDeadline
+          placeholder="YYYY-MM-DD"
+          value={taskDate}
+          onChange={setTaskDate}
         />
 
         <div className="input-bottom">
