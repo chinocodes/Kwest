@@ -98,26 +98,22 @@ export default function Tasks() {
         </Link>
 
         <div className="bar-item">
-          <span>MY QUESTS</span>
+          <span>MY KWESTS</span>
         </div>
       </nav>
 
       <section className="hero">
         <div className="hero-tag">
           <Zap size={14} fill="currentColor" />
-          YOUR QUEST LOG
+          YOUR KWEST LOG
         </div>
 
         <h1>
           YOUR
-          <span>QUESTS.</span>
+          <span>KWESTS</span>
         </h1>
 
-        <p className="hero-description">
-          Track your missions.
-          <br />
-          Keep making progress.
-        </p>
+        
       </section>
 
       <section className="task-panel">
@@ -130,9 +126,9 @@ export default function Tasks() {
 
         <div className="task-list">
           {loading ? (
-            <p>Loading quests...</p>
+            <p>Loading kwests...</p>
           ) : tasks.length === 0 ? (
-            <p>No quests yet. Go create one!</p>
+            <p>No kwests yet. Go create one!</p>
           ) : (
             tasks.map((task) => (
               <div
@@ -172,7 +168,7 @@ export default function Tasks() {
 
           <div>
             <span className="info-label">ACTIVE</span>
-            <h3>{tasks.filter((task) => !task.completed).length} quests</h3>
+            <h3>{tasks.filter((task) => !task.completed).length} kwests</h3>
           </div>
         </div>
 
@@ -183,13 +179,13 @@ export default function Tasks() {
 
           <div>
             <span className="info-label">COMPLETED</span>
-            <h3>{tasks.filter((task) => task.completed).length} quests</h3>
+            <h3>{tasks.filter((task) => task.completed).length} kwests</h3>
           </div>
         </div>
       </section>
 
       <footer className="footer">
-        <span>QUEST LOG // ACTIVE</span>
+        <span>KWEST LOG // ACTIVE</span>
         <span className="footer-decor">◆ ◆ ◆</span>
       </footer>
     </main>
