@@ -16,7 +16,6 @@ interface EnterTaskProps {
   onChange: (value: string) => void;
 }
 interface EnterDeadlineProps {
-  placeholder: string;
   value: string;
   onChange: (value: string) => void;
 }
@@ -32,11 +31,11 @@ function EnterTask({ placeholder, value, onChange }: EnterTaskProps) {
     />
   );
 }
-function EnterDeadline({ placeholder, value, onChange }: EnterDeadlineProps) {
+function EnterDeadline({ value, onChange }: EnterDeadlineProps) {
   return (
     <input
-      type="text"
-      placeholder={placeholder}
+      type="date"
+      aria-label="Due date"
       className="task-input"
       value={value}
       onChange={(e) => onChange(e.target.value)}
@@ -144,7 +143,6 @@ function Home() {
           onChange={setTask}
         />
         <EnterDeadline
-          placeholder="YYYY-MM-DD"
           value={taskDate}
           onChange={setTaskDate}
         />
