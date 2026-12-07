@@ -122,6 +122,55 @@ input {
   box-shadow: 8px 8px 0 var(--dark);
 }
 
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 2px solid #d8d3c6;
+  background: var(--cream);
+  color: var(--dark);
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.task-item.completed {
+  border-color: #56a66b;
+  background: #e2f6e6;
+  box-shadow: 0 0 0 3px rgb(86 166 107 / 18%), 0 0 18px rgb(86 166 107 / 22%);
+}
+
+.task-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.task-actions button {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border: 2px solid var(--dark);
+  background: var(--white);
+  color: var(--dark);
+  cursor: pointer;
+}
+
+.task-actions button:hover {
+  background: var(--yellow);
+}
+
+.task-item.completed .task-actions button:first-child {
+  background: #c5edce;
+  color: #25683a;
+}
+
 .panel-header {
   display: flex;
   justify-content: space-between;
