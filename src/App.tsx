@@ -1,12 +1,20 @@
-import { Bell, Clock, Gamepad2, Plus, Zap } from "lucide-react";
+import { Bell, Check, Clock, Gamepad2, Plus, Zap } from "lucide-react";
 import "./App.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Routes, Route, Link } from "react-router-dom";
 import Tasks from "./Tasks";
+import ThemeToggle, { type Theme } from "./ThemeToggle";
+import MicrosoftAuthButton from "./MicrosoftAuthButton";
+
+interface ThemeToggleProps {
+  theme: Theme;
+  onToggle: () => void;
+}
 
 interface MyButtonProps {
   title: string;
   disabled: boolean;
+  isLoading: boolean;
   onClick: () => void;
 }
 
@@ -18,6 +26,10 @@ interface EnterTaskProps {
 interface EnterDeadlineProps {
   value: string;
   onChange: (value: string) => void;
+}
+
+interface HomeProps extends ThemeToggleProps {
+  microsoftAuthEnabled: boolean;
 }
 
 function EnterTask({ placeholder, value, onChange }: EnterTaskProps) {
@@ -43,20 +55,21 @@ function EnterDeadline({ value, onChange }: EnterDeadlineProps) {
   );
 }
 
-function MyButton({ title, disabled, onClick }: MyButtonProps) {
+function MyButton({ title, disabled, isLoading, onClick }: MyButtonProps) {
   return (
     <button className="start-button" disabled={disabled} onClick={onClick}>
-      <Plus size={18} strokeWidth={3} />
+      {isLoading ? <span className="loading-spinner" aria-hidden="true" /> : <Plus size={18} strokeWidth={3} />}
       {title}
     </button>
   );
 }
 
 // HOMEPAGE
-function Home() {
+function Home({ theme, onToggle, microsoftAuthEnabled }: HomeProps) {
   const [task, setTask] = useState("");
   const [taskDate, setTaskDate] = useState("")
   const [loading, setLoading] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
 
   const createTask = async () => {
     if (!task.trim()) {
@@ -65,6 +78,8 @@ function Home() {
     }
 
     setLoading(true);
+    setSuccessMessage("");
+    const taskName = task.trim();
 
     try {
       const response = await fetch(
@@ -75,7 +90,7 @@ function Home() {
             "Content-Type": "application/json; charset=utf-8",
           },
           body: JSON.stringify({
-            name: task,
+            name: taskName,
             due_date: taskDate,
           }),
         }
@@ -84,7 +99,7 @@ function Home() {
       const data = await response.json();
 
       if (response.ok) {
-        console.log("Task added");
+        setSuccessMessage(taskName);
         setTask("");
       } else {
         console.log(data.detail);
@@ -106,8 +121,10 @@ function Home() {
         </div>
 
         <Link to="/tasks" className="bar-item">
-          <span>MY QUESTS</span>
+          <span>MY KWESTS</span>
         </Link>
+        {microsoftAuthEnabled && <MicrosoftAuthButton />}
+        <ThemeToggle theme={theme} onToggle={onToggle} />
       </nav>
 
       <section className="hero">
@@ -121,24 +138,24 @@ function Home() {
         <p className="hero-description">
           AI Powered Prioritzation to make sequential task completion easier.
           <br />
-          Complete your quests and keep moving.
+          Complete your kwests and keep moving.
         </p>
       </section>
 
       <section className="task-panel">
         <div className="panel-header">
           <div>
-            <span className="panel-label">NEW QUEST</span>
+            <span className="panel-label">NEW KWEST</span>
             <h2>What are we doing?</h2>
           </div>
 
-          <div className="quest-icon">
+          <div className="kwest-icon">
             <Plus size={22} strokeWidth={3} />
           </div>
         </div>
 
         <EnterTask
-          placeholder="Type your next quest here..."
+          placeholder="Type your next kwest here..."
           value={task}
           onChange={setTask}
         />
@@ -151,12 +168,23 @@ function Home() {
           <span>MAKE IT COUNT.</span>
 
           <MyButton
-            title={loading ? "ADDING..." : "ADD QUEST"}
+            title={loading ? "ADDING..." : "ADD KWEST"}
             disabled={loading}
+            isLoading={loading}
             onClick={createTask}
           />
         </div>
       </section>
+
+      {successMessage && (
+        <div className="task-success" role="status" aria-live="polite">
+          <span className="task-success-icon"><Check size={20} strokeWidth={3} /></span>
+          <div>
+            <span className="task-success-label">KWEST ADDED</span>
+            <p>“{successMessage}” is ready in your kwest log.</p>
+          </div>
+        </div>
+      )}
 
       <section className="quick-info">
         <div className="info-card">
@@ -183,19 +211,36 @@ function Home() {
       </section>
 
       <footer className="footer">
-        <span>INSERT COIN TO BEGIN</span>
-        <span className="footer-decor">◆ ◆ ◆</span>
+        
       </footer>
     </main>
   );
 }
 
 // ROUTING
-export default function MyApp() {
+interface MyAppProps {
+  microsoftAuthEnabled: boolean;
+}
+
+export default function MyApp({ microsoftAuthEnabled }: MyAppProps) {
+  const [theme, setTheme] = useState<Theme>(() => {
+    const savedTheme = window.localStorage.getItem("activity-theme");
+    return savedTheme === "light" ? "light" : "dark";
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem("activity-theme", theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((currentTheme) => currentTheme === "dark" ? "light" : "dark");
+  };
+
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/tasks" element={<Tasks />} />
+      <Route path="/" element={<Home theme={theme} onToggle={toggleTheme} microsoftAuthEnabled={microsoftAuthEnabled} />} />
+      <Route path="/tasks" element={<Tasks theme={theme} onToggleTheme={toggleTheme} microsoftAuthEnabled={microsoftAuthEnabled} />} />
     </Routes>
   );
 }

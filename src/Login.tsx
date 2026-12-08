@@ -41,7 +41,7 @@ export default function Login() {
         </h1>
 
         <p className="hero-description">
-          Your quests are waiting.
+          Your kwests are waiting.
           <br />
           Log in to continue your progress.
         </p>
@@ -54,7 +54,7 @@ export default function Login() {
             <h2>Enter the game.</h2>
           </div>
 
-          <div className="quest-icon">
+          <div className="kwest-icon">
             <Gamepad2 size={22} />
           </div>
         </div>

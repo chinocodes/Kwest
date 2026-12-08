@@ -2,6 +2,8 @@ import { Bell, Clock, Gamepad2, Zap, Check, Trash2 } from "lucide-react";
 import "./App.css";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import ThemeToggle, { type Theme } from "./ThemeToggle";
+import MicrosoftAuthButton from "./MicrosoftAuthButton";
 
 interface Task {
   id: number;
@@ -9,7 +11,13 @@ interface Task {
   completed: boolean;
 }
 
-export default function Tasks() {
+interface TasksProps {
+  theme: Theme;
+  onToggleTheme: () => void;
+  microsoftAuthEnabled: boolean;
+}
+
+export default function Tasks({ theme, onToggleTheme, microsoftAuthEnabled }: TasksProps) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -96,6 +104,8 @@ export default function Tasks() {
         <div className="bar-item">
           <span>MY KWESTS</span>
         </div>
+        {microsoftAuthEnabled && <MicrosoftAuthButton />}
+        <ThemeToggle theme={theme} onToggle={onToggleTheme} />
       </nav>
 
       <section className="hero">
