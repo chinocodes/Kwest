@@ -35,7 +35,8 @@ export default function MicrosoftAuthButton() {
         aria-label={account ? "Sign out of Microsoft" : "Sign in with Microsoft"}
         title={account?.username ?? "Sign in with Microsoft"}
       >
-        {busy ? "WAIT..." : account ? "MS SIGN OUT" : "MS SIGN IN"}
+        {busy ? "WAIT..." : account ? "MS SIGN OUT" : "MS SIGN IN"} 
+        {/* shows ms sign out if account is logged in */}
       </button>
       {error && <span className="auth-error" role="alert">{error}</span>}
     </div>
