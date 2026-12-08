@@ -9,8 +9,23 @@ interface Task {
   id: number;
   name: string;
   completed: boolean;
+  due_date?: string | null;
   details?: string | null;
   priority?: number | null;
+}
+
+function formatTaskDate(value?: string | null) {
+  if (!value) return "Not set";
+
+  const datePart = value.slice(0, 10);
+  const parsedDate = new Date(`${datePart}T00:00:00`);
+  if (Number.isNaN(parsedDate.getTime())) return "Not set";
+
+  return new Intl.DateTimeFormat(undefined, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(parsedDate);
 }
 
 interface TasksProps {
@@ -23,6 +38,7 @@ export default function Tasks({ theme, onToggleTheme, microsoftAuthEnabled }: Ta
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+  const [deletingTasks, setDeletingTasks] = useState<Set<number>>(() => new Set());
 
   // FETCH TASKS
   const fetchTasks = async () => {
@@ -82,9 +98,7 @@ export default function Tasks({ theme, onToggleTheme, microsoftAuthEnabled }: Ta
         throw new Error("Failed to delete task");
       }
 
-      setTasks((prevTasks) =>
-        prevTasks.filter((task) => task.id !== id)
-      );
+      setDeletingTasks((current) => new Set(current).add(id));
     } catch (err) {
       console.error(err);
       console.log("Unable to delete task");
@@ -153,7 +167,16 @@ export default function Tasks({ theme, onToggleTheme, microsoftAuthEnabled }: Ta
             tasks.map((task) => (
               <div
                 key={task.id}
-                className={`task-item ${task.completed ? "completed" : ""}`}
+                className={`task-item ${task.completed ? "completed" : ""} ${deletingTasks.has(task.id) ? "is-deleting" : ""}`}
+                onAnimationEnd={(event) => {
+                  if (event.target !== event.currentTarget || !event.animationName.startsWith("task-delete")) return;
+                  setTasks((current) => current.filter((item) => item.id !== task.id));
+                  setDeletingTasks((current) => {
+                    const next = new Set(current);
+                    next.delete(task.id);
+                    return next;
+                  });
+                }}
               >
                 <button
                   className="task-item-open"
@@ -176,7 +199,9 @@ export default function Tasks({ theme, onToggleTheme, microsoftAuthEnabled }: Ta
 
                   <button
                     onClick={() => deleteTask(task.id)}
+                    disabled={deletingTasks.has(task.id)}
                     title="Delete task"
+                    aria-label={`Delete ${task.name}`}
                   >
                     <Trash2 size={18} />
                   </button>
@@ -215,6 +240,11 @@ export default function Tasks({ theme, onToggleTheme, microsoftAuthEnabled }: Ta
             <div className="task-modal-field">
               <span className="task-modal-label">DETAILS</span>
               <p>{selectedTask.details?.trim() || "No details provided."}</p>
+            </div>
+
+            <div className="task-modal-field">
+              <span className="task-modal-label">DUE DATE</span>
+              <p>{formatTaskDate(selectedTask.due_date)}</p>
             </div>
 
             <div className="task-modal-field task-modal-priority">

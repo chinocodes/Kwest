@@ -26,7 +26,7 @@ async def create_task(taskerz: TaskCreateModel):
     urgency = eval_urgency(datetime.date.today(), taskerz.due_date)
     
     priotity = impact * urgency
-    details = generate_details(taskerz.name, priotity)
+    details = generate_details(taskerz.name, priotity, urgency)
     try:
         data = supabase.table("tasks").insert({
         "name": taskerz.name,
