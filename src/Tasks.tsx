@@ -1,4 +1,4 @@
-import { Bell, Clock, Gamepad2, Zap, Check, Trash2 } from "lucide-react";
+import { Bell, Clock, Gamepad2, Zap, Check, Trash2, X } from "lucide-react";
 import "./App.css";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
@@ -9,6 +9,8 @@ interface Task {
   id: number;
   name: string;
   completed: boolean;
+  details?: string | null;
+  priority?: number | null;
 }
 
 interface TasksProps {
@@ -20,6 +22,7 @@ interface TasksProps {
 export default function Tasks({ theme, onToggleTheme, microsoftAuthEnabled }: TasksProps) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(false);
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
 
   // FETCH TASKS
   const fetchTasks = async () => {
@@ -93,6 +96,17 @@ export default function Tasks({ theme, onToggleTheme, microsoftAuthEnabled }: Ta
     fetchTasks();
   }, []);
 
+  useEffect(() => {
+    if (!selectedTask) return;
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelectedTask(null);
+    };
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [selectedTask]);
+
   return (
     <main className="app-container">
       <nav className="top-bar">
@@ -141,7 +155,14 @@ export default function Tasks({ theme, onToggleTheme, microsoftAuthEnabled }: Ta
                 key={task.id}
                 className={`task-item ${task.completed ? "completed" : ""}`}
               >
-                <span>{task.name}</span>
+                <button
+                  className="task-item-open"
+                  type="button"
+                  onClick={() => setSelectedTask(task)}
+                  aria-label={`View details for ${task.name}`}
+                >
+                  {task.name}
+                </button>
 
                 <div className="task-actions">
                   {!task.completed && (
@@ -165,6 +186,46 @@ export default function Tasks({ theme, onToggleTheme, microsoftAuthEnabled }: Ta
           )}
         </div>
       </section>
+
+      {selectedTask && (
+        <div
+          className="task-modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setSelectedTask(null);
+          }}
+        >
+          <section
+            className="task-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="task-modal-title"
+          >
+            <button
+              className="task-modal-close"
+              type="button"
+              onClick={() => setSelectedTask(null)}
+              aria-label="Close task details"
+            >
+              <X size={20} />
+            </button>
+
+            <span className="panel-label">KWEST DETAILS</span>
+            <h2 id="task-modal-title">{selectedTask.name}</h2>
+
+            <div className="task-modal-field">
+              <span className="task-modal-label">DETAILS</span>
+              <p>{selectedTask.details?.trim() || "No details provided."}</p>
+            </div>
+
+            <div className="task-modal-field task-modal-priority">
+              <span className="task-modal-label">PRIORITY</span>
+              <span className="priority-badge">
+                {selectedTask.priority ?? "Not set"}
+              </span>
+            </div>
+          </section>
+        </div>
+      )}
 
       <section className="quick-info">
         <div className="info-card">

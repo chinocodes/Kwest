@@ -42,5 +42,18 @@ def eval_impact(task):
     return int(response.output_text)
 
 
-res = eval_impact("teach colleague how to play chess")
-print(res)
+# res = eval_impact("teach colleague how to play chess")
+# print(res)
+
+def generate_details(task, priority):
+    response = client.responses.create(model="gpt-6.2-astra", input=f"""
+            Evaluate the impact of this task on the user's life if it is completed.
+    
+            Task: {task}
+    
+            Generate a short justification of the piority score assigned {priority} / 100 based on the name of the task, {task}.
+            Nothing substantial. For example, "This task is high priority as you are sick and need medicine."
+            Short and sweet.
+            """
+        )
+    return response.output_text.strip()

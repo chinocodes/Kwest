@@ -3,7 +3,7 @@ from pydantic import BaseModel, ConfigDict, Field
 import datetime
 from datetime import date
 from db import supabase
-from ai import eval_impact
+from ai import eval_impact, generate_details
 from urgency import eval_urgency
 
 
@@ -26,10 +26,12 @@ async def create_task(taskerz: TaskCreateModel):
     urgency = eval_urgency(datetime.date.today(), taskerz.due_date)
     
     priotity = impact * urgency
+    details = generate_details(taskerz.name, priotity)
     try:
         data = supabase.table("tasks").insert({
         "name": taskerz.name,
         "due_date": taskerz.due_date,
+        "details": details,
         "priority": priotity
     }).execute()
     except Exception as e:
